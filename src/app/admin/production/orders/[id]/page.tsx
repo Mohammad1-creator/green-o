@@ -32,10 +32,9 @@ import {
   listOrderEntries,
   listStageDefectTypes,
 } from "@/features/production/order-queries";
-import { requireRole } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { formatCalendarDate, formatDateTime, formatNumber } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
-import { PRODUCTION_ROLES } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "أمر إنتاج",
@@ -59,7 +58,7 @@ async function Order({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireRole(PRODUCTION_ROLES);
+  await requirePermission("production");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
 

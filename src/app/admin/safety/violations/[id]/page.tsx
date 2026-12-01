@@ -17,7 +17,7 @@ import { ViolationDetails } from "@/features/safety/components/violation-views";
 import { violationCode } from "@/features/safety/labels";
 import { getViolation } from "@/features/safety/queries";
 import { requireManager } from "@/lib/auth/dal";
-import { SAFETY_ROLES } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 import { getFactorySettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -52,8 +52,7 @@ async function Violation({
   if (!violation) notFound();
 
   // The safety manager decides, never on a violation against themselves.
-  const decides =
-    SAFETY_ROLES.includes(viewer.role) && violation.employee_id !== viewer.id;
+  const decides = can(viewer, "safety") && violation.employee_id !== viewer.id;
 
   return (
     <>

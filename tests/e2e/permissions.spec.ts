@@ -30,20 +30,42 @@ test.describe("permissions", () => {
       .selectOption({ label: "مدير الإنتاج" });
     const row = developer.getByRole("row").filter({ hasText: name });
     await row.getByRole("button", { name: "حفظ" }).click();
-    await expect(row.getByText("حُفظت الصلاحية")).toBeVisible();
+    await expect(row.getByText("حُفظ الدور")).toBeVisible();
     await expect(row).toContainText("مدير الإنتاج");
 
-    // She now opens the admin panel.
+    // She now opens the admin panel, but holds no permissions yet.
     const inspector = await (await browser.newContext()).newPage();
     await signIn(inspector, DEMO.qualityInspector);
     await expect(inspector).toHaveURL(/\/admin$/);
+    await expect(inspector.getByText("لم تُمنح أي صلاحيات بعد")).toBeVisible();
+    await inspector.goto("/admin/production/orders");
+    await expect(inspector).not.toHaveURL(/\/admin\/production\/orders/);
+
+    // The developer grants "production": she opens production orders.
+    await expect(row.getByText("بلا صلاحيات")).toBeVisible();
+    await row.getByRole("link", { name: "تعديل" }).click();
+    await expect(developer).toHaveURL(/\/admin\/permissions\/[0-9a-f-]+$/);
+    const production = developer.getByRole("switch", {
+      name: `الإنتاج لـ ${name}`,
+    });
+    await production.click();
+    await expect(production).toBeChecked();
+    await inspector.goto("/admin/production/orders");
+    await expect(inspector).toHaveURL(/\/admin\/production\/orders$/);
+
+    // Withdrawn again: blocked at once.
+    await production.click();
+    await expect(production).not.toBeChecked();
+    await inspector.goto("/admin/production/orders");
+    await expect(inspector).not.toHaveURL(/\/admin\/production\/orders/);
+    await developer.goto("/admin/permissions");
 
     // Take it away again: back to the mobile app.
     await developer
       .getByRole("combobox", { name: `دور ${name}` })
       .selectOption({ label: "موظف" });
     await row.getByRole("button", { name: "حفظ" }).click();
-    await expect(row.getByText("حُفظت الصلاحية")).toBeVisible();
+    await expect(row.getByText("حُفظ الدور")).toBeVisible();
     await inspector.goto("/admin");
     await expect(inspector).toHaveURL(/\/m/);
 

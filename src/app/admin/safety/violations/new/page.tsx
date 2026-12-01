@@ -10,8 +10,7 @@ import {
   listViolationTypes,
   nowInFactory,
 } from "@/features/safety/queries";
-import { requireRole } from "@/lib/auth/dal";
-import { SAFETY_ROLES } from "@/lib/auth/roles";
+import { requirePermission } from "@/lib/auth/dal";
 import { getFactorySettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -27,7 +26,7 @@ export default function NewViolationPage() {
 }
 
 async function NewViolation() {
-  const viewer = await requireRole(SAFETY_ROLES);
+  const viewer = await requirePermission("record_violations");
   const [targets, types, settings] = await Promise.all([
     listViolationTargets(viewer.id),
     listViolationTypes({ activeOnly: true }),

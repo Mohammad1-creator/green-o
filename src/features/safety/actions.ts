@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { type ActionState, formFields } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { canRecordViolations, SAFETY_ROLES } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 import { toUserMessage } from "@/lib/errors";
 import {
   checkbox,
@@ -61,7 +61,7 @@ export async function recordViolationAction(
 ): Promise<ActionState> {
   const viewer = await getCurrentUser();
   if (!viewer) return SIGNED_OUT;
-  if (!canRecordViolations(viewer.role)) {
+  if (!can(viewer, "record_violations")) {
     return { ok: false, message: "تسجيل المخالفات لمدير السلامة ومشرفيها" };
   }
   const parsed = recordSchema.safeParse(formFields(formData));
@@ -222,7 +222,7 @@ const typeSchema = z.object({
 async function requireSafetyManager() {
   const viewer = await getCurrentUser();
   if (!viewer) return SIGNED_OUT;
-  if (!SAFETY_ROLES.includes(viewer.role)) {
+  if (!can(viewer, "safety")) {
     return { ok: false, message: "أنواع المخالفات لمدير السلامة" };
   }
   return null;

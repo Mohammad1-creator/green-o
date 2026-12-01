@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { type AppPermission, can } from "@/lib/auth/permissions";
 import { type AppRole, MANAGER_ROLES, homePathFor } from "@/lib/auth/roles";
 import { readPublicSupabaseConfig } from "@/lib/supabase/public-config";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,8 @@ export type CurrentUser = {
   role: AppRole;
   departmentId: string | null;
   departmentName: string | null;
+  /** Granted permissions (the developer holds all; see can()). */
+  permissions: AppPermission[];
 };
 
 /**
@@ -35,12 +38,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     .maybeSingle();
   if (!profile || !profile.is_active) return null;
 
+  const { data: granted } = await supabase
+    .from("user_permissions")
+    .select("permission")
+    .eq("user_id", userId);
+
   return {
     id: profile.id,
     fullName: profile.full_name,
     role: profile.role,
     departmentId: profile.department_id,
     departmentName: profile.department?.name ?? null,
+    permissions: (granted ?? []).map((row) => row.permission),
   };
 });
 
@@ -62,4 +71,13 @@ export async function requireRole(
 
 export function requireManager(): Promise<CurrentUser> {
   return requireRole(MANAGER_ROLES);
+}
+
+/** The active user if they hold this permission; otherwise back to their home. */
+export async function requirePermission(
+  permission: AppPermission,
+): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!can(user, permission)) redirect(homePathFor(user.role));
+  return user;
 }

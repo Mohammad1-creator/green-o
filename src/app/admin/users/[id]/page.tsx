@@ -19,7 +19,8 @@ import {
   getUserForEdit,
   listDepartments,
 } from "@/features/users/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { ROLE_LABELS, isTopRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
@@ -44,7 +45,7 @@ async function UserDetails({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("users");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
 
@@ -109,7 +110,7 @@ async function UserDetails({
                       ? [{ id: user.department_id, name: departmentName }]
                       : []
                 }
-                lockRoleAndDepartment={isSelf}
+                lockRoleAndDepartment={isSelf || !can(viewer, "roles")}
                 defaults={{
                   userId: user.id,
                   fullName: user.full_name,

@@ -22,7 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { listManagedUsers } from "@/features/users/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
@@ -50,7 +50,7 @@ export default function UsersPage() {
 }
 
 async function UsersTable() {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("users");
   const users = await listManagedUsers(viewer);
 
   if (users.length === 0) {

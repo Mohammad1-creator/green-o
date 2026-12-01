@@ -6,7 +6,8 @@ import { z } from "zod";
 
 import { type ActionState, formFields } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { isManagerRole, isTopRole } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
+import { isTopRole } from "@/lib/auth/roles";
 import { employeeNumberToEmail } from "@/lib/auth/staff-email";
 import { toUserMessage } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -29,7 +30,7 @@ const BLOCKED = "876000h";
 
 async function currentManager() {
   const user = await getCurrentUser();
-  return user && isManagerRole(user.role) ? user : null;
+  return user && can(user, "users") ? user : null;
 }
 
 export async function createUserAction(

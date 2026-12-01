@@ -5,11 +5,11 @@ import { z } from "zod";
 
 import { type ActionState, formFields } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { toUserMessage } from "@/lib/errors";
 import { isValidTimeZone } from "@/lib/format";
 import { SETTINGS_CACHE_TAG } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
-import { isTopRole } from "@/lib/auth/roles";
 
 const settingsSchema = z.object({
   factoryName: z
@@ -29,7 +29,7 @@ export async function updateSettingsAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!isTopRole(user?.role)) {
+  if (!user || !can(user, "settings")) {
     return { ok: false, message: "ليست لديك صلاحية لهذا الإجراء" };
   }
 

@@ -11,7 +11,7 @@ import {
   listRecordedViolations,
 } from "@/features/safety/queries";
 import { requireUser } from "@/lib/auth/dal";
-import { canRecordViolations } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 import { getFactorySettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default function MobileViolationsPage() {
 
 async function Violations() {
   const user = await requireUser();
-  const records = canRecordViolations(user.role);
+  const records = can(user, "record_violations");
   const [mine, recorded, settings] = await Promise.all([
     listMyViolations(user.id),
     records ? listRecordedViolations(user.id) : Promise.resolve([]),

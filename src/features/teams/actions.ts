@@ -5,7 +5,8 @@ import { z } from "zod";
 
 import { type ActionState, formFields } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { isManagerRole, isTopRole } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
+import { isTopRole } from "@/lib/auth/roles";
 import { toUserMessage } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,7 +30,7 @@ const updateSchema = z.object({
 
 async function currentManager() {
   const user = await getCurrentUser();
-  return user && isManagerRole(user.role) ? user : null;
+  return user && can(user, "teams") ? user : null;
 }
 
 export async function createTeamAction(

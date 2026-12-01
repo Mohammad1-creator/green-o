@@ -30,12 +30,12 @@ import {
 } from "@/features/production/order-queries";
 import { routeSummary } from "@/features/production/queries";
 import { getAssignmentOptions } from "@/features/tasks/queries";
-import { requireRole } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { formatCalendarDate, formatNumber } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { zonedToday } from "@/lib/zoned-time";
-import { isTopRole, PRODUCTION_ROLES } from "@/lib/auth/roles";
+import { isTopRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "أوامر الإنتاج",
@@ -62,7 +62,7 @@ async function Orders({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await requireRole(PRODUCTION_ROLES);
+  const viewer = await requirePermission("production");
   const [query, settings] = await Promise.all([
     searchParams,
     getFactorySettings(),

@@ -6,8 +6,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ViolationTypeForm } from "@/features/safety/components/safety-forms";
 import { listViolationTypes } from "@/features/safety/queries";
-import { requireRole } from "@/lib/auth/dal";
-import { SAFETY_ROLES } from "@/lib/auth/roles";
+import { requirePermission } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
   title: "أنواع المخالفات",
@@ -22,7 +21,7 @@ export default function ViolationTypesPage() {
 }
 
 async function ViolationTypes() {
-  await requireRole(SAFETY_ROLES);
+  await requirePermission("safety");
   const types = await listViolationTypes();
   return (
     <>

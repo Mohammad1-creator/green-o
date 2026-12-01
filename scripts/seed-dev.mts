@@ -17,6 +17,7 @@ import {
   findAuthUserId,
   staffEmail,
 } from "./lib/supabase-admin.mts";
+import { permissionsForRole } from "../src/lib/auth/permissions.ts";
 
 const appEnv = process.env.APP_ENV;
 if (appEnv !== "local" && appEnv !== "dev") {
@@ -222,6 +223,18 @@ async function ensureUser(
     job_title: user.jobTitle ?? null,
   });
   if (detailsError) throw detailsError;
+
+  // Demo accounts get every permission their role allows (real accounts
+  // start with none until the developer grants them).
+  const grants = permissionsForRole(user.role)
+    .filter(() => user.role !== "developer")
+    .map((permission) => ({ user_id: userId, permission }));
+  if (grants.length > 0) {
+    const { error: grantError } = await client
+      .from("user_permissions")
+      .upsert(grants, { ignoreDuplicates: true });
+    if (grantError) throw grantError;
+  }
 }
 
 const DEMO_MACHINES: {

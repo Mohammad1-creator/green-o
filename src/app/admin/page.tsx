@@ -15,6 +15,7 @@ import {
   getTaskSummary,
 } from "@/features/reports/summaries";
 import { type CurrentUser, requireManager } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { MAINTENANCE_ROLES, PRODUCTION_ROLES } from "@/lib/auth/roles";
 import { getFactorySettings } from "@/lib/settings";
@@ -95,9 +96,7 @@ async function WeekAtAGlance({ user }: { user: CurrentUser }) {
 
 async function AdminHome() {
   const user = await requireManager();
-  const shortcuts = navItemsFor(user.role).filter(
-    (item) => item.href !== "/admin",
-  );
+  const shortcuts = navItemsFor(user).filter((item) => item.href !== "/admin");
 
   return (
     <div>
@@ -106,7 +105,12 @@ async function AdminHome() {
         <h1 className="text-2xl font-bold">مرحباً {user.fullName}</h1>
         <p className="text-sm text-white/85">اختر ما تريد العمل عليه.</p>
       </div>
-      <WeekAtAGlance user={user} />
+      {can(user, "reports") ? <WeekAtAGlance user={user} /> : null}
+      {user.role !== "developer" && user.permissions.length === 0 ? (
+        <p className="mb-6 rounded-xl bg-card p-6 text-center text-muted-foreground shadow-sm">
+          لم تُمنح أي صلاحيات بعد. اطلب من المبرمج أن يمنحك ما تحتاجه.
+        </p>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {shortcuts.map((item) => (
           <Link

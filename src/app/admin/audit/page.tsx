@@ -22,10 +22,9 @@ import {
   listAuditTables,
   listPeople,
 } from "@/features/audit/queries";
-import { requireRole } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
-import { TOP_ROLES } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "سجل التدقيق",
@@ -52,7 +51,7 @@ async function Audit({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireRole(TOP_ROLES);
+  await requirePermission("audit");
   const [query, settings] = await Promise.all([
     searchParams,
     getFactorySettings(),

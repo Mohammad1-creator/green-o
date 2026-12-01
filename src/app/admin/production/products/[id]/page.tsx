@@ -22,8 +22,8 @@ import {
 } from "@/features/production/queries";
 import { formDefinitions, formatSpecValue } from "@/features/production/specs";
 import { requireManager } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { formatNumber } from "@/lib/format";
-import { PRODUCTION_ROLES } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "بيانات المنتج",
@@ -48,7 +48,7 @@ async function Product({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const viewer = await requireManager();
-  const canEdit = PRODUCTION_ROLES.includes(viewer.role);
+  const canEdit = can(viewer, "production");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
 

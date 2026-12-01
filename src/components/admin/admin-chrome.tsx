@@ -30,7 +30,7 @@ export async function AdminSidebar() {
           {settings.factoryName}
         </span>
       </Link>
-      <SidebarNav items={navItemsFor(user.role)} />
+      <SidebarNav items={navItemsFor(user)} />
     </div>
   );
 }
@@ -45,10 +45,7 @@ export async function AdminHeader() {
   return (
     <header className="flex h-14 items-center justify-between gap-3 border-b bg-card px-4 shadow-xs lg:px-8">
       <div className="flex items-center gap-2">
-        <MobileNav
-          items={navItemsFor(user.role)}
-          title={settings.factoryName}
-        />
+        <MobileNav items={navItemsFor(user)} title={settings.factoryName} />
         <Link href="/admin" className="lg:hidden">
           <BrandLogo tone="green" height={28} />
         </Link>

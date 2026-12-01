@@ -19,10 +19,9 @@ import { PmPlanTable } from "@/features/maintenance/components/pm-plan-list";
 import { listPmPlans } from "@/features/maintenance/pm-queries";
 import { getMachine, listMachineFaults } from "@/features/maintenance/queries";
 import { listDepartments } from "@/features/users/queries";
-import { requireRole } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { formatDateTime } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
-import { MAINTENANCE_ROLES } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "بيانات الآلة",
@@ -46,7 +45,7 @@ async function MachineDetails({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireRole(MAINTENANCE_ROLES);
+  await requirePermission("maintenance");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
 

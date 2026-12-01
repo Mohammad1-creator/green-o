@@ -98,10 +98,14 @@ select throws_ok(
   '42501', 'لا يمكنك تغيير صلاحياتك بنفسك',
   'nobody changes their own role'
 );
-select lives_ok(
+select throws_ok(
   $$ select public.set_user_role('00000000-0000-4000-8000-000000001306', 'developer') $$,
-  'the general manager makes someone a developer'
+  '42501', 'دور المبرمج يمنحه أو يسحبه المبرمج فقط',
+  'only a developer makes someone a developer'
 );
+reset role; select tests.clear_claims();
+select tests.authenticate_as('00000000-0000-4000-8000-000000001301');
+select public.set_user_role('00000000-0000-4000-8000-000000001306', 'developer');
 reset role; select tests.clear_claims();
 select is(
   (select row(role::text, department_id)::text from public.profiles where id = '00000000-0000-4000-8000-000000001306'),

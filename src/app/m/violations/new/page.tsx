@@ -10,7 +10,7 @@ import {
   nowInFactory,
 } from "@/features/safety/queries";
 import { requireUser } from "@/lib/auth/dal";
-import { canRecordViolations } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 import { getFactorySettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default function NewViolationPage() {
 
 async function NewViolation() {
   const user = await requireUser();
-  if (!canRecordViolations(user.role)) redirect("/m/violations");
+  if (!can(user, "record_violations")) redirect("/m/violations");
   const [targets, types, settings] = await Promise.all([
     listViolationTargets(user.id),
     listViolationTypes({ activeOnly: true }),

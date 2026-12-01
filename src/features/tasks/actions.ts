@@ -6,7 +6,8 @@ import { z } from "zod";
 
 import { type ActionState, formFields } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { isManagerRole, isTopRole } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
+import { isTopRole } from "@/lib/auth/roles";
 import { toUserMessage } from "@/lib/errors";
 import { getFactorySettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
@@ -61,7 +62,7 @@ export async function createTaskAction(
   formData: FormData,
 ): Promise<ActionState> {
   const viewer = await getCurrentUser();
-  if (!viewer || !isManagerRole(viewer.role)) return NOT_ALLOWED;
+  if (!viewer || !can(viewer, "tasks")) return NOT_ALLOWED;
 
   const parsed = createTaskSchema.safeParse(formFields(formData));
   if (!parsed.success) return invalid(parsed.error);

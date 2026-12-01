@@ -1,7 +1,7 @@
 import { hasProductionWork } from "@/features/production/order-queries";
 import { hasViolations } from "@/features/safety/queries";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { canRecordViolations } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 
 import { BottomNav } from "./bottom-nav";
 
@@ -13,7 +13,7 @@ export async function BottomNavForUser() {
     user.role === "production_manager"
       ? Promise.resolve(true)
       : hasProductionWork(user.id),
-    canRecordViolations(user.role)
+    can(user, "record_violations")
       ? Promise.resolve(true)
       : hasViolations(user.id),
   ]);

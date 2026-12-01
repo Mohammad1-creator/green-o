@@ -13,7 +13,7 @@ import {
 import { ReportSections } from "@/features/reports/components/report-sections";
 import { parsePeriod, periodQuery } from "@/features/reports/period";
 import { listDepartments } from "@/features/users/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { getFactorySettings } from "@/lib/settings";
 import { zonedToday } from "@/lib/zoned-time";
 import { isTopRole } from "@/lib/auth/roles";
@@ -37,7 +37,7 @@ async function Reports({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("reports");
   const [query, settings] = await Promise.all([
     searchParams,
     getFactorySettings(),

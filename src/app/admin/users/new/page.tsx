@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { UserForm } from "@/features/users/components/user-form";
 import { listDepartments } from "@/features/users/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { isTopRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function NewUserPage() {
 }
 
 async function NewUserForm() {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("users");
   const departments = isTopRole(viewer.role)
     ? await listDepartments({ activeOnly: true })
     : [];

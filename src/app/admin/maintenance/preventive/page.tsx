@@ -23,12 +23,12 @@ import {
 } from "@/features/maintenance/pm-queries";
 import { listMachines } from "@/features/maintenance/queries";
 import { getAssignmentOptions } from "@/features/tasks/queries";
-import { requireRole } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { getAppEnv } from "@/lib/env";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
 import { addDays, zonedToday } from "@/lib/zoned-time";
-import { isTopRole, MAINTENANCE_ROLES } from "@/lib/auth/roles";
+import { isTopRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "الصيانة الوقائية",
@@ -57,7 +57,7 @@ async function Preventive({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await requireRole(MAINTENANCE_ROLES);
+  const viewer = await requirePermission("maintenance");
   const [query, settings] = await Promise.all([
     searchParams,
     getFactorySettings(),

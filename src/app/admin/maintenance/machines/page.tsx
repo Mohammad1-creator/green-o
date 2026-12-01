@@ -17,8 +17,7 @@ import { MachineStatusBadge } from "@/features/maintenance/components/badges";
 import { MachineForm } from "@/features/maintenance/components/maintenance-forms";
 import { listMachines } from "@/features/maintenance/queries";
 import { listDepartments } from "@/features/users/queries";
-import { requireRole } from "@/lib/auth/dal";
-import { MAINTENANCE_ROLES } from "@/lib/auth/roles";
+import { requirePermission } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
   title: "الآلات",
@@ -36,7 +35,7 @@ export default function MachinesPage() {
 }
 
 async function Machines() {
-  await requireRole(MAINTENANCE_ROLES);
+  await requirePermission("maintenance");
   const [machines, departments] = await Promise.all([
     listMachines(),
     listDepartments({ activeOnly: true }),

@@ -24,12 +24,15 @@ export function RoleForm({
   role: currentRole,
   departmentId,
   departments,
+  allowDeveloper,
 }: {
   userId: string;
   userName: string;
   role: AppRole;
   departmentId: string | null;
   departments: { id: string; name: string }[];
+  /** Only a developer makes someone a developer. */
+  allowDeveloper: boolean;
 }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     setUserRoleAction,
@@ -47,7 +50,7 @@ export function RoleForm({
       className="flex flex-wrap items-center gap-2"
       confirm={
         isTopRole(role) && role !== currentRole
-          ? `منح «${userName}» صلاحية ${ROLE_LABELS[role]}؟ سيرى ويعدّل كل شيء في النظام.`
+          ? `جعل «${userName}» ${ROLE_LABELS[role]}؟ ${role === "developer" ? "سيملك كل الصلاحيات دائماً." : "سيعمل على مستوى المصنع كله، بالصلاحيات التي يمنحها له المبرمج."}`
           : undefined
       }
     >
@@ -58,7 +61,9 @@ export function RoleForm({
         value={role}
         onChange={(event) => setRole(event.target.value as AppRole)}
       >
-        {APP_ROLES.map((value) => (
+        {APP_ROLES.filter(
+          (value) => allowDeveloper || value !== "developer",
+        ).map((value) => (
           <NativeSelectOption key={value} value={value}>
             {ROLE_LABELS[value]}
           </NativeSelectOption>

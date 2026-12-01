@@ -22,7 +22,7 @@ import {
 } from "@/features/production/queries";
 import { formDefinitions } from "@/features/production/specs";
 import { requireManager } from "@/lib/auth/dal";
-import { PRODUCTION_ROLES } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 
 export const metadata: Metadata = {
   title: "المنتجات",
@@ -44,7 +44,7 @@ export default function ProductsPage() {
 
 async function Products() {
   const viewer = await requireManager();
-  const canEdit = PRODUCTION_ROLES.includes(viewer.role);
+  const canEdit = can(viewer, "production");
   const [products, definitions] = await Promise.all([
     listProducts(),
     canEdit ? listSpecDefinitions() : Promise.resolve([]),

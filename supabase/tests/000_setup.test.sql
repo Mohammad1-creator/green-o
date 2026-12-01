@@ -49,12 +49,14 @@ begin
 end;
 $$;
 
--- A login account with a profile and employee details.
+-- A login account with a profile and employee details. By default it holds
+-- every permission its role allows; pass p_permissions => false for none.
 create or replace function tests.create_user(
   p_id uuid,
   p_role public.app_role,
   p_department uuid,
-  p_active boolean default true
+  p_active boolean default true,
+  p_permissions boolean default true
 )
 returns uuid
 language plpgsql
@@ -67,8 +69,28 @@ begin
   values (p_id, 'مستخدم تجريبي ' || left(p_id::text, 4), p_role, p_department, p_active);
   insert into public.employee_details (user_id, employee_no)
   values (p_id, nextval('tests.employee_no_seq')::text);
+  if p_permissions then
+    perform tests.grant_role_permissions(p_id);
+  end if;
   return p_id;
 end;
+$$;
+
+-- Every permission the user's role allows (as the developer would grant).
+create or replace function tests.grant_role_permissions(p_id uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.user_permissions (user_id, permission)
+  select p.id, perm
+    from public.profiles p
+   cross join unnest(enum_range(null::public.app_permission)) as perm
+   where p.id = p_id
+     and p.role <> 'developer'
+     and p.role = any (private.permission_roles(perm))
+  on conflict do nothing;
 $$;
 
 -- Acts as this user for the rest of the transaction, like PostgREST does.

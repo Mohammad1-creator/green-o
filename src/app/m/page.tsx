@@ -15,7 +15,7 @@ import { countPendingViolations } from "@/features/safety/queries";
 import { TaskCard } from "@/features/tasks/components/task-card";
 import { listMyTasks, listPendingApprovals } from "@/features/tasks/queries";
 import { requireUser } from "@/lib/auth/dal";
-import { isManagerRole } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 import { getFactorySettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ async function MyWork() {
       "needs_follow_up",
       "pending_approval",
     ]),
-    isManagerRole(user.role) ? listPendingApprovals(user) : Promise.resolve([]),
+    can(user, "tasks") ? listPendingApprovals(user) : Promise.resolve([]),
     getFactorySettings(),
     countPendingViolations(user.id),
   ]);

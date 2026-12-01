@@ -7,7 +7,7 @@ import { PrintButton } from "@/features/reports/components/print-button";
 import { periodLabel } from "@/features/reports/components/report-parts";
 import { ReportSections } from "@/features/reports/components/report-sections";
 import { parsePeriod } from "@/features/reports/period";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { formatDateTime } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
 import { zonedToday } from "@/lib/zoned-time";
@@ -32,7 +32,7 @@ async function PrintReports({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("reports");
   const [query, settings] = await Promise.all([
     searchParams,
     getFactorySettings(),

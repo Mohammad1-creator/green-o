@@ -715,6 +715,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"user_permissions": {
+                  Row: {
+                    "granted_at": string,"granted_by": string | null,"permission": Database["public"]['Enums']["app_permission"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "granted_at"?: string,"granted_by"?: string | null,"permission": Database["public"]['Enums']["app_permission"],"user_id": string
+                  }
+                  Update: {
+                    "granted_at"?: string,"granted_by"?: string | null,"permission"?: Database["public"]['Enums']["app_permission"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_permissions_granted_by_fkey"
+      columns: ["granted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_permissions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"violation_types": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"points": number,"severity": Database["public"]['Enums']["violation_severity"],"updated_at": string
@@ -726,7 +752,9 @@ isOneToOne: false
                   Update: {
                     "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"points"?: number,"severity"?: Database["public"]['Enums']["violation_severity"],"updated_at"?: string
                   }
-                  Relationships: []
+                  Relationships: [
+                    
+                  ]
                 },"violations": {
                   Row: {
                     "created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"description": string,"employee_department_id": string | null,"employee_id": string,"id": string,"location": string | null,"number": number,"objection": string | null,"occurred_at": string,"points": number,"recorded_by": string,"responded_at": string | null,"severity": Database["public"]['Enums']["violation_severity"],"status": Database["public"]['Enums']["violation_status"],"type_id": string,"updated_at": string
@@ -818,14 +846,14 @@ isOneToOne: false
               "entries": number,"table_name": string
             }[]
                            },
-"award_task_points":
-{ Args: { "p_note"?: string,"p_points": number[],"p_task_id": string,"p_user_ids": string[] }; Returns: number
-                           },
 "authorize_password_reset":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
 "available_qty":
 { Args: { "s": Omit<Database["public"]['Tables']["order_stages"]['Row'], Database["public"]['Tables']["order_stages"]['ComputedFields']> }; Returns: number
+                           },
+"award_task_points":
+{ Args: { "p_note"?: string,"p_points": (number)[],"p_task_id": string,"p_user_ids": (string)[] }; Returns: number
                            },
 "bootstrap_general_manager":
 { Args: { "p_employee_no": string,"p_full_name": string,"p_user_id": string }; Returns: undefined
@@ -838,6 +866,9 @@ isOneToOne: false
                            },
 "cancel_task":
 { Args: { "p_reason": string,"p_task_id": string }; Returns: undefined
+                           },
+"cancel_violation":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "claim_push_batch":
 { Args: { "p_ids": (string)[] }; Returns: {
@@ -858,9 +889,6 @@ isOneToOne: false
                            },
 "create_task":
 { Args: { "p_assignee_ids"?: (string)[],"p_department_id"?: string,"p_description"?: string,"p_due_at"?: string,"p_team_id"?: string,"p_title": string }; Returns: string
-                           },
-"cancel_violation":
-{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "create_user_profile":
 { Args: { "p_department_id": string,"p_employee_no": string,"p_full_name": string,"p_job_title"?: string,"p_phone"?: string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
@@ -885,11 +913,11 @@ isOneToOne: false
               "action": string,"actor_id": string,"actor_name": string,"changed_fields": (string)[],"id": number,"new_data": Json,"occurred_at": string,"old_data": Json,"record_id": string,"table_name": string
             }[]
                            },
-"mark_all_notifications_read":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
 "maintenance_department":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"mark_all_notifications_read":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "mark_attachment_deleted":
 { Args: { "p_attachment_id": string }; Returns: string
@@ -900,6 +928,9 @@ isOneToOne: false
 "mark_task_seen":
 { Args: { "p_task_id": string }; Returns: undefined
                            },
+"object_violation":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
 "order_code":
 { Args: { "p_number": number }; Returns: string
                            },
@@ -909,12 +940,6 @@ isOneToOne: false
 "reassign_task":
 { Args: { "p_assignee_ids"?: (string)[],"p_task_id": string,"p_team_id"?: string }; Returns: undefined
                            },
-"object_violation":
-{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
-                           },
-"record_violation":
-{ Args: { "p_description": string,"p_employee_id": string,"p_location"?: string,"p_occurred_at"?: string,"p_type_id": string }; Returns: string
-                           },
 "record_backup_run":
 { Args: { "p_audit_last_hash"?: string,"p_audit_last_id"?: number,"p_database_bytes"?: number,"p_error"?: string,"p_location"?: string,"p_run_url"?: string,"p_started_at": string,"p_status": Database["public"]['Enums']["backup_status"],"p_storage_bytes"?: number,"p_storage_files"?: number }; Returns: string
                            },
@@ -923,6 +948,9 @@ isOneToOne: false
                            },
 "record_stage_entry":
 { Args: { "p_defect_qty"?: number,"p_defect_type_id"?: string,"p_good_qty": number,"p_note"?: string,"p_order_stage_id": string,"p_worker_id"?: string }; Returns: string
+                           },
+"record_violation":
+{ Args: { "p_description": string,"p_employee_id": string,"p_location"?: string,"p_occurred_at"?: string,"p_type_id": string }; Returns: string
                            },
 "register_fault_attachment":
 { Args: { "p_fault_id": string,"p_mime_type": string,"p_path": string,"p_size_bytes": number }; Returns: string
@@ -954,14 +982,14 @@ isOneToOne: false
               "avg_repair_hours": number,"avg_response_hours": number,"downtime_hours": number,"open_now": number,"rejected": number,"reported": number,"resolved": number
             }[]
                            },
-"report_points_by_person":
-{ Args: { "p_department_id"?: string,"p_from": string,"p_to": string }; Returns: {
-              "awarded": number,"deducted": number,"department_name": string,"full_name": string,"points": number,"tasks": number,"user_id": string,"violations": number
-            }[]
-                           },
 "report_pm_compliance":
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "cancelled": number,"due": number,"late": number,"missed": number,"on_time": number
+            }[]
+                           },
+"report_points_by_person":
+{ Args: { "p_department_id"?: string,"p_from": string,"p_to": string }; Returns: {
+              "awarded": number,"deducted": number,"department_name": string,"full_name": string,"points": number,"tasks": number,"user_id": string,"violations": number
             }[]
                            },
 "report_production_by_product":
@@ -1027,8 +1055,11 @@ isOneToOne: false
 "set_user_active":
 { Args: { "p_active": boolean,"p_user_id": string }; Returns: undefined
                            },
+"set_user_permission":
+{ Args: { "p_granted": boolean,"p_permission": Database["public"]['Enums']["app_permission"],"p_user_id": string }; Returns: undefined
+                           },
 "set_user_role":
-{ Args: { "p_department_id"?: string,"p_role": Database["public"]["Enums"]["app_role"],"p_user_id": string }; Returns: undefined
+{ Args: { "p_department_id"?: string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
                            },
 "start_task":
 { Args: { "p_task_id": string }; Returns: undefined
@@ -1059,7 +1090,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "developer"|"general_manager"|"maintenance_manager"|"production_manager"|"hse_manager"|"hse_supervisor"|"employee","backup_status": "succeeded"|"failed","fault_status": "open"|"assigned"|"resolved"|"rejected","interval_unit": "day"|"week"|"month","machine_status": "operational"|"down"|"under_maintenance"|"retired","order_stage_status": "pending"|"active"|"closed","order_status": "open"|"in_progress"|"completed"|"cancelled","push_status": "pending"|"sent"|"failed"|"skipped","spec_type": "text"|"number"|"select"|"boolean","task_kind": "general"|"repair"|"preventive","task_status": "new"|"received"|"in_progress"|"pending_approval"|"completed"|"needs_follow_up"|"cancelled","violation_severity": "low"|"medium"|"high"|"critical","violation_status": "pending"|"accepted"|"objected"|"confirmed"|"cancelled"
+            "app_permission": "users"|"roles"|"departments"|"settings"|"teams"|"tasks"|"maintenance"|"repairs"|"production"|"safety"|"record_violations"|"reports"|"audit","app_role": "developer"|"general_manager"|"maintenance_manager"|"production_manager"|"hse_manager"|"hse_supervisor"|"employee","backup_status": "succeeded"|"failed","fault_status": "open"|"assigned"|"resolved"|"rejected","interval_unit": "day"|"week"|"month","machine_status": "operational"|"down"|"under_maintenance"|"retired","order_stage_status": "pending"|"active"|"closed","order_status": "open"|"in_progress"|"completed"|"cancelled","push_status": "pending"|"sent"|"failed"|"skipped","spec_type": "text"|"number"|"select"|"boolean","task_kind": "general"|"repair"|"preventive","task_status": "new"|"received"|"in_progress"|"pending_approval"|"completed"|"needs_follow_up"|"cancelled","violation_severity": "low"|"medium"|"high"|"critical","violation_status": "pending"|"accepted"|"objected"|"confirmed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1175,7 +1206,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["developer", "general_manager", "maintenance_manager", "production_manager", "hse_manager", "hse_supervisor", "employee"],"backup_status": ["succeeded", "failed"],"fault_status": ["open", "assigned", "resolved", "rejected"],"interval_unit": ["day", "week", "month"],"machine_status": ["operational", "down", "under_maintenance", "retired"],"order_stage_status": ["pending", "active", "closed"],"order_status": ["open", "in_progress", "completed", "cancelled"],"push_status": ["pending", "sent", "failed", "skipped"],"spec_type": ["text", "number", "select", "boolean"],"task_kind": ["general", "repair", "preventive"],"task_status": ["new", "received", "in_progress", "pending_approval", "completed", "needs_follow_up", "cancelled"],"violation_severity": ["low", "medium", "high", "critical"],"violation_status": ["pending", "accepted", "objected", "confirmed", "cancelled"]
+            "app_permission": ["users", "roles", "departments", "settings", "teams", "tasks", "maintenance", "repairs", "production", "safety", "record_violations", "reports", "audit"],"app_role": ["developer", "general_manager", "maintenance_manager", "production_manager", "hse_manager", "hse_supervisor", "employee"],"backup_status": ["succeeded", "failed"],"fault_status": ["open", "assigned", "resolved", "rejected"],"interval_unit": ["day", "week", "month"],"machine_status": ["operational", "down", "under_maintenance", "retired"],"order_stage_status": ["pending", "active", "closed"],"order_status": ["open", "in_progress", "completed", "cancelled"],"push_status": ["pending", "sent", "failed", "skipped"],"spec_type": ["text", "number", "select", "boolean"],"task_kind": ["general", "repair", "preventive"],"task_status": ["new", "received", "in_progress", "pending_approval", "completed", "needs_follow_up", "cancelled"],"violation_severity": ["low", "medium", "high", "critical"],"violation_status": ["pending", "accepted", "objected", "confirmed", "cancelled"]
           }
         }
 } as const

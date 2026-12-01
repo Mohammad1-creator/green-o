@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CreateTaskForm } from "@/features/tasks/components/task-forms";
 import { getAssignmentOptions } from "@/features/tasks/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { isTopRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function NewTaskPage() {
 }
 
 async function NewTask() {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("tasks");
   const options = await getAssignmentOptions(viewer);
 
   return (

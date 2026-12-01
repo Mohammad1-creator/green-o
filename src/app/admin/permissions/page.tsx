@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -14,9 +16,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { RoleForm } from "@/features/permissions/components/role-form";
+import { listAllUserPermissions } from "@/features/permissions/queries";
 import { listDepartments, listManagedUsers } from "@/features/users/queries";
-import { requireRole } from "@/lib/auth/dal";
-import { type AppRole, ROLE_LABELS, TOP_ROLES } from "@/lib/auth/roles";
+import { requirePermission } from "@/lib/auth/dal";
+import {
+  type AppPermission,
+  PERMISSION_INFO,
+  permissionsForRole,
+} from "@/lib/auth/permissions";
+import { type AppRole, ROLE_LABELS } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "الصلاحيات",
@@ -49,22 +57,28 @@ export default function PermissionsPage() {
 }
 
 async function Permissions() {
-  const viewer = await requireRole(TOP_ROLES);
-  const [users, departments] = await Promise.all([
+  const viewer = await requirePermission("roles");
+  const isDeveloper = viewer.role === "developer";
+  const [users, departments, granted] = await Promise.all([
     listManagedUsers(viewer),
     listDepartments({ activeOnly: true }),
+    isDeveloper ? listAllUserPermissions() : Promise.resolve(null),
   ]);
 
   return (
     <>
       <PageHeader
         title="الصلاحيات"
-        description="غيّر دور أي مستخدم لتمنحه صلاحيات أو تسحبها منه. يسري التغيير فوراً، ويُسجَّل في سجل التدقيق. لا يمكنك تغيير صلاحياتك بنفسك."
+        description={
+          isDeveloper
+            ? "الدور يحدد القسم وأقصى ما يمكن منحه، وأنت تمنح كل صلاحية أو تسحبها لكل مستخدم على حدة. الحساب الجديد يبدأ بلا صلاحيات. يسري كل تغيير فوراً ويُسجَّل في سجل التدقيق."
+            : "غيّر دور المستخدم أو قسمه. الصلاحيات نفسها يمنحها المبرمج لكل مستخدم على حدة. يسري التغيير فوراً ويُسجَّل في سجل التدقيق."
+        }
       />
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>ماذا يستطيع كل دور</CardTitle>
+            <CardTitle>أقصى ما يمكن منحه لكل دور</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
@@ -73,6 +87,14 @@ async function Permissions() {
                   <dt className="font-semibold">{ROLE_LABELS[role]}</dt>
                   <dd className="text-muted-foreground">
                     {ROLE_SUMMARY[role]}
+                    {role === "developer" || role === "employee" ? null : (
+                      <span className="block text-xs">
+                        الصلاحيات:{" "}
+                        {permissionsForRole(role)
+                          .map((p) => PERMISSION_INFO[p].label)
+                          .join("، ")}
+                      </span>
+                    )}
                   </dd>
                 </div>
               ))}
@@ -87,6 +109,7 @@ async function Permissions() {
               <TableHead>رقم الموظف</TableHead>
               <TableHead>الدور الحالي</TableHead>
               <TableHead>تغيير الدور</TableHead>
+              {isDeveloper ? <TableHead>الصلاحيات</TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -115,6 +138,8 @@ async function Permissions() {
                 <TableCell>
                   {user.id === viewer.id ? (
                     <span className="text-sm text-muted-foreground">أنت</span>
+                  ) : user.role === "developer" && !isDeveloper ? (
+                    <span className="text-sm text-muted-foreground">—</span>
                   ) : (
                     <RoleForm
                       userId={user.id}
@@ -122,14 +147,59 @@ async function Permissions() {
                       role={user.role}
                       departmentId={user.department_id}
                       departments={departments}
+                      allowDeveloper={isDeveloper}
                     />
                   )}
                 </TableCell>
+                {granted ? (
+                  <TableCell>
+                    <PermissionCell
+                      userId={user.id}
+                      role={user.role}
+                      isSelf={user.id === viewer.id}
+                      granted={granted.get(user.id) ?? []}
+                    />
+                  </TableCell>
+                ) : null}
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
     </>
+  );
+}
+
+function PermissionCell({
+  userId,
+  role,
+  isSelf,
+  granted,
+}: {
+  userId: string;
+  role: AppRole;
+  isSelf: boolean;
+  granted: AppPermission[];
+}) {
+  if (role === "developer" || isSelf) {
+    return <span className="text-sm text-muted-foreground">كل الصلاحيات</span>;
+  }
+  const allowed = permissionsForRole(role);
+  if (allowed.length === 0) {
+    return <span className="text-sm text-muted-foreground">لا يحتاج</span>;
+  }
+  const count = granted.filter((p) => allowed.includes(p)).length;
+  return (
+    <div className="flex items-center gap-2">
+      <Badge variant={count === 0 ? "outline" : "secondary"}>
+        {count === 0 ? "بلا صلاحيات" : `${count} من ${allowed.length}`}
+      </Badge>
+      <Link
+        href={`/admin/permissions/${userId}`}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        تعديل
+      </Link>
+    </div>
   );
 }

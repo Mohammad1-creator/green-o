@@ -1,3 +1,4 @@
+import { type AppPermission, can } from "@/lib/auth/permissions";
 import {
   type AppRole,
   MAINTENANCE_ROLES,
@@ -33,6 +34,8 @@ export type NavItem = {
   label: string;
   icon: NavIcon;
   roles: readonly AppRole[];
+  /** Also needs this permission (the developer holds all). */
+  permission?: AppPermission;
 };
 
 const GM = TOP_ROLES;
@@ -47,8 +50,15 @@ export const ADMIN_NAV: readonly NavItem[] = [
     label: "المهام",
     icon: "tasks",
     roles: MANAGER_ROLES,
+    permission: "tasks",
   },
-  { href: "/admin/teams", label: "الفرق", icon: "teams", roles: MANAGER_ROLES },
+  {
+    href: "/admin/teams",
+    label: "الفرق",
+    icon: "teams",
+    roles: MANAGER_ROLES,
+    permission: "teams",
+  },
   {
     href: "/admin/maintenance/faults",
     label: "بلاغات الأعطال",
@@ -60,18 +70,21 @@ export const ADMIN_NAV: readonly NavItem[] = [
     label: "الآلات",
     icon: "machines",
     roles: MAINTENANCE,
+    permission: "maintenance",
   },
   {
     href: "/admin/maintenance/preventive",
     label: "الصيانة الوقائية",
     icon: "preventive",
     roles: MAINTENANCE,
+    permission: "maintenance",
   },
   {
     href: "/admin/production/orders",
     label: "أوامر الإنتاج",
     icon: "orders",
     roles: PRODUCTION,
+    permission: "production",
   },
   {
     href: "/admin/production/products",
@@ -84,6 +97,7 @@ export const ADMIN_NAV: readonly NavItem[] = [
     label: "إعدادات الإنتاج",
     icon: "production-settings",
     roles: PRODUCTION,
+    permission: "production",
   },
   {
     href: "/admin/safety/violations",
@@ -96,41 +110,66 @@ export const ADMIN_NAV: readonly NavItem[] = [
     label: "أنواع المخالفات",
     icon: "violation-types",
     roles: SAFETY_ROLES,
+    permission: "safety",
   },
   {
     href: "/admin/reports",
     label: "التقارير",
     icon: "reports",
     roles: MANAGER_ROLES,
+    permission: "reports",
   },
   {
     href: "/admin/points",
     label: "النقاط",
     icon: "points",
     roles: MANAGER_ROLES,
+    permission: "reports",
   },
   {
     href: "/admin/users",
     label: "المستخدمون",
     icon: "users",
     roles: MANAGER_ROLES,
+    permission: "users",
   },
   {
     href: "/admin/permissions",
     label: "الصلاحيات",
     icon: "permissions",
     roles: GM,
+    permission: "roles",
   },
   {
     href: "/admin/departments",
     label: "الأقسام",
     icon: "departments",
     roles: GM,
+    permission: "departments",
   },
-  { href: "/admin/audit", label: "سجل التدقيق", icon: "audit", roles: GM },
-  { href: "/admin/settings", label: "الإعدادات", icon: "settings", roles: GM },
+  {
+    href: "/admin/audit",
+    label: "سجل التدقيق",
+    icon: "audit",
+    roles: GM,
+    permission: "audit",
+  },
+  {
+    href: "/admin/settings",
+    label: "الإعدادات",
+    icon: "settings",
+    roles: GM,
+    permission: "settings",
+  },
 ];
 
-export function navItemsFor(role: AppRole): NavItem[] {
-  return ADMIN_NAV.filter((item) => item.roles.includes(role));
+export function navItemsFor(user: {
+  role: AppRole;
+  permissions: readonly AppPermission[];
+}): NavItem[] {
+  return ADMIN_NAV.filter(
+    (item) =>
+      item.roles.includes(user.role) &&
+      (!item.permission || can(user, item.permission)),
+  );
 }

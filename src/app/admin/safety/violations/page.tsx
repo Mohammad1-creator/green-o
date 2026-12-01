@@ -25,7 +25,7 @@ import {
 } from "@/features/safety/labels";
 import { listViolations } from "@/features/safety/queries";
 import { requireManager } from "@/lib/auth/dal";
-import { canRecordViolations } from "@/lib/auth/roles";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
 
@@ -71,7 +71,7 @@ async function Violations({
         title="مخالفات السلامة"
         description="المخالفات التي تسمح صلاحياتك برؤيتها. الموظف يقبل المخالفة أو يعترض، ومدير السلامة يبت في الاعتراض."
         actions={
-          canRecordViolations(viewer.role) ? (
+          can(viewer, "record_violations") ? (
             <Link
               href="/admin/safety/violations/new"
               className={buttonVariants()}

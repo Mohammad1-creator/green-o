@@ -23,7 +23,7 @@ import {
 import { TaskStatusBadge } from "@/features/tasks/components/task-status-badge";
 import { TASK_FILTERS, isTaskFilter, taskCode } from "@/features/tasks/labels";
 import { listManagedTasks } from "@/features/tasks/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { formatDateTime } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
 
@@ -64,7 +64,7 @@ async function TaskList({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireManager();
+  await requirePermission("tasks");
   const params = await searchParams;
   const view = typeof params.view === "string" ? params.view : "open";
   const overdueOnly = view === "overdue";

@@ -54,11 +54,6 @@ export function isTopRole(role: AppRole | null | undefined): boolean {
   return role === "developer" || role === "general_manager";
 }
 
-/** Assigning repairs: the maintenance manager, and the developer. */
-export function canDecideFaults(role: AppRole): boolean {
-  return role === "maintenance_manager" || role === "developer";
-}
-
 export function isAppRole(value: unknown): value is AppRole {
   return APP_ROLES.some((role) => role === value);
 }

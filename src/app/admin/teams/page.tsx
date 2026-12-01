@@ -10,7 +10,7 @@ import {
 } from "@/features/teams/components/team-forms";
 import { listActivePeople, listManagedTeams } from "@/features/teams/queries";
 import { listDepartments } from "@/features/users/queries";
-import { requireManager } from "@/lib/auth/dal";
+import { requirePermission } from "@/lib/auth/dal";
 import { isTopRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function TeamsPage() {
 }
 
 async function Teams() {
-  const viewer = await requireManager();
+  const viewer = await requirePermission("teams");
   const isGm = isTopRole(viewer.role);
   const [teams, departments] = await Promise.all([
     listManagedTeams(viewer),

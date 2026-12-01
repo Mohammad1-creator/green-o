@@ -9,6 +9,7 @@ import {
 import { attachment, toCsv, toXlsx } from "@/features/reports/export";
 import { parsePeriod } from "@/features/reports/period";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { getFactorySettings } from "@/lib/settings";
 import { zonedToday } from "@/lib/zoned-time";
@@ -27,7 +28,7 @@ export async function GET(
 
   const user = await getCurrentUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
-  if (!canSeeReport(user.role, report)) {
+  if (!can(user, "reports") || !canSeeReport(user.role, report)) {
     return new Response("Forbidden", { status: 403 });
   }
 

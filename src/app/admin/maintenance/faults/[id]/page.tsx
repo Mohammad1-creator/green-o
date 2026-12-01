@@ -18,8 +18,8 @@ import { faultCode } from "@/features/maintenance/labels";
 import { getFault, getRepairDepartment } from "@/features/maintenance/queries";
 import { getAssignmentOptions } from "@/features/tasks/queries";
 import { requireManager } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { getFactorySettings } from "@/lib/settings";
-import { canDecideFaults } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "بلاغ عطل",
@@ -55,7 +55,7 @@ async function Fault({
 
   // Only the maintenance manager (and the developer) decides what happens
   // to an open report.
-  const decides = canDecideFaults(viewer.role) && fault.status === "open";
+  const decides = can(viewer, "repairs") && fault.status === "open";
   const [options, repairDepartmentId] = decides
     ? await Promise.all([
         getAssignmentOptions(viewer),

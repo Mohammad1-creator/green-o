@@ -5,9 +5,9 @@ import { z } from "zod";
 
 import { type ActionState, formFields } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { can } from "@/lib/auth/permissions";
 import { toUserMessage } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { isTopRole } from "@/lib/auth/roles";
 
 const name = z
   .string()
@@ -29,7 +29,7 @@ const NOT_ALLOWED: ActionState = {
 
 async function isGeneralManager() {
   const user = await getCurrentUser();
-  return isTopRole(user?.role);
+  return Boolean(user && can(user, "departments"));
 }
 
 export async function createDepartmentAction(
