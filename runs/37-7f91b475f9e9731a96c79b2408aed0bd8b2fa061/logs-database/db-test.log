@@ -1,0 +1,48 @@
+Target: local stack (127.0.0.1:54322)
+3.36: Pulling from supabase/pg_prove
+4f4fb700ef54: Pulling fs layer
+06d62d0de6d7: Pulling fs layer
+dcccee43ad5d: Pulling fs layer
+a22cb17b3b93: Pulling fs layer
+4f4fb700ef54: Already exists
+4f4fb700ef54: Pull complete
+06d62d0de6d7: Download complete
+dcccee43ad5d: Download complete
+a22cb17b3b93: Download complete
+dcccee43ad5d: Pull complete
+a008cf086da5: Download complete
+06d62d0de6d7: Pull complete
+a22cb17b3b93: Pull complete
+Digest: sha256:<hex>
+Status: Downloaded newer image for public.ecr.aws/supabase/pg_prove:3.36
+public.ecr.aws/supabase/pg_prove:3.36
+/home/runner/work/green-o/green-o/supabase/tests/000_setup.test.sql ................... ok
+/home/runner/work/green-o/green-o/supabase/tests/010_foundation.test.sql .............. ok
+/home/runner/work/green-o/green-o/supabase/tests/020_notifications.test.sql ........... ok
+/home/runner/work/green-o/green-o/supabase/tests/030_tasks.test.sql ................... ok
+/home/runner/work/green-o/green-o/supabase/tests/040_task_collaboration.test.sql ...... ok
+/home/runner/work/green-o/green-o/supabase/tests/050_maintenance.test.sql ............. ok
+/home/runner/work/green-o/green-o/supabase/tests/060_preventive_maintenance.test.sql .. ok
+/home/runner/work/green-o/green-o/supabase/tests/070_production_catalog.test.sql ...... ok
+/home/runner/work/green-o/green-o/supabase/tests/080_production_orders.test.sql ....... ok
+/home/runner/work/green-o/green-o/supabase/tests/090_reports.test.sql ................. ok
+/home/runner/work/green-o/green-o/supabase/tests/100_audit_tools.test.sql ............. 
+# Failed test 5: "other managers cannot read the log"
+#       caught: 42501: سجل التدقيق يحتاج صلاحية «سجل التدقيق»
+#       wanted: 42501: سجل التدقيق للمدير العام فقط
+# Looks like you failed 1 test of 13
+Failed 1/13 subtests 
+/home/runner/work/green-o/green-o/supabase/tests/110_backups.test.sql ................. ok
+/home/runner/work/green-o/green-o/supabase/tests/120_task_points.test.sql ............. ok
+/home/runner/work/green-o/green-o/supabase/tests/130_developer_role.test.sql .......... ok
+/home/runner/work/green-o/green-o/supabase/tests/140_safety.test.sql .................. ok
+/home/runner/work/green-o/green-o/supabase/tests/150_user_permissions.test.sql ........ ok
+
+Test Summary Report
+-------------------
+/home/runner/work/green-o/green-o/supabase/tests/100_audit_tools.test.sql           (Wstat: 0 Tests: 13 Failed: 1)
+  Failed test:  5
+Files=16, Tests=413,  2 wallclock secs ( 0.08 usr  0.03 sys +  0.16 cusr  0.09 csys =  0.36 CPU)
+Result: FAIL
+error running container: exit 1
+Try rerunning the command with --debug to troubleshoot the error.
